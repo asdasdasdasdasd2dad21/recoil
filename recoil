@@ -1,0 +1,19 @@
+local noRecoilActive = false
+local noRecoilHook = nil
+
+_G.enableNoRecoil = function()
+    if noRecoilHook then return end
+    noRecoilHook = hookmetamethod(game, "__newindex", function(self, idx, val)
+        if tostring(getcallingscript()) == "Framework" and tostring(self):lower():find("camera") and tostring(idx) == "CFrame" then
+            return nil
+        end
+        return noRecoilHook(self, idx, val)
+    end)
+end
+
+_G.disableNoRecoil = function()
+    if noRecoilHook then
+        pcall(function() hookmetamethod(game, "__newindex", noRecoilHook) end)
+        noRecoilHook = nil
+    end
+end
